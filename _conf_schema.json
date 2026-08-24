@@ -1,0 +1,51 @@
+{
+  "power_model": {
+    "description": "文字指数判定的专属模型",
+    "type": "string",
+    "_special": "select_provider",
+    "hint": "用于 /moedex 文字判定。建议用小参数模型节省成本。留空则使用当前会话默认LLM。",
+    "default": ""
+  },
+  "vision_model": {
+    "description": "图像识别专用模型（多模态）",
+    "type": "string",
+    "_special": "select_provider",
+    "hint": "用于 /moedex_img 图像内容识别。必须选择支持多模态的模型。",
+    "default": ""
+  },
+  "cache_ttl": {
+    "description": "文字指数判定的缓存时间（分钟）",
+    "type": "int",
+    "hint": "同一类型+名字在此时长内返回相同结果。设为 0 则禁用缓存。图像判定不使用缓存。",
+    "default": 10,
+    "minimum": 0,
+    "maximum": 60
+  },
+  "temperature": {
+    "description": "文字指数判定的 LLM 生成温度",
+    "type": "float",
+    "hint": "设低可提高稳定性和缓存命中率，建议 0-0.3。",
+    "default": 0.1,
+    "minimum": 0.0,
+    "maximum": 2.0
+  },
+  "img_timeout": {
+    "description": "图像判定等待用户发送图片的超时时间（秒）",
+    "type": "int",
+    "hint": "用户在 /moedex_img 指令后需在此时间内发送图片，否则取消。",
+    "default": 30,
+    "minimum": 10,
+    "maximum": 120
+  },
+  "default_type": {
+    "description": "图像判定时的默认指数类型",
+    "type": "string",
+    "hint": "当用户使用 /moedex_img 不指定类型时使用。例如 'nb'、'可爱'。",
+    "default": "nb"
+  },
+  "show_cache_hint": {
+    "description": "文字判定命中缓存时是否显示提示",
+    "type": "bool",
+    "default": false
+  }
+}
