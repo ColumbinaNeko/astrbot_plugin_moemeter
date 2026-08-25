@@ -3,4 +3,11 @@ display_name: 猫猫指数判定器
 short_desc: 文字版 /moedex 和图像版 /moedex_img，带缓存和安全过滤
 desc: 猫猫指数判定器，支持文字版 /moedex 和图像版 /moedex_img，带缓存和安全过滤。
 author: ColumbinaNeko
-version: 1.0.0
+version: 1.0.1
+category: 娱乐
+tags:
+  - moe
+  - 指数判定
+  - 趣味
+  - 娱乐
+  - 图片识别

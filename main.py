@@ -110,7 +110,10 @@ class MoeMeterPlugin(Star):
             )
             return
 
-        result = await self._judge_by_desc(type_, desc, event)
+        ok, result = await self._judge_by_desc(type_, desc, event)
+        if not ok:
+            yield event.plain_result(result)
+            return
         yield event.plain_result(
             f"🌸 {type_} 指数鉴定完毕喵！\n\n"
             f"经过猫猫的认真观察，图中主体的 {type_} 指数高达 {result}！✨"
@@ -236,11 +239,15 @@ class MoeMeterPlugin(Star):
 
     async def _judge_by_desc(
         self, type_: str, desc: str, event: AstrMessageEvent
-    ) -> str:
-        """根据图片描述文本，生成指数分数和评语。"""
+    ) -> tuple[bool, str]:
+        """根据图片描述文本，生成指数分数和评语。
+
+        Returns:
+            (success, text): success 为 True 时 text 是 `分数%！评语`，失败时为独立错误提示。
+        """
         safe, _ = await self._check_content_safety(type_, desc, event)
         if not safe:
-            return "内容未通过安全审核，无法判定喵…"
+            return False, "🐱 输入内容未通过安全审核，无法判定喵…"
         provider_id = await self._get_provider(event, "power_model")
 
         system_prompt = (
@@ -260,10 +267,10 @@ class MoeMeterPlugin(Star):
             raw = llm_resp.completion_text.strip()
         except Exception as e:
             logger.error(f"[MoeMeter] 判定失败：{e}")
-            return "判定失败喵…"
+            return False, "😿 猫猫判定失败了呢… 请稍后再试～"
 
         score, comment = self._parse_response(raw)
-        return f"{score}%！{comment}"
+        return True, f"{score}%！{comment}"
 
     # ----------------- 内容安全过滤 -----------------
     async def _check_content_safety(
@@ -319,11 +326,14 @@ class MoeMeterPlugin(Star):
 
     @staticmethod
     def _parse_response(raw: str) -> tuple[str, str]:
-        """解析 LLM 输出，期望格式为 `<分数>%|<评语>`。失败则返回原字符串和默认评语。"""
+        """解析 LLM 输出，期望格式为 `<分数>%|<评语>`。失败则返回原字符串和默认评语。
+
+        分数支持 0-100 的整数或小数（如 `0.1%`、`9.9%`），会被截断到 0-100。
+        """
         if "|" in raw:
             parts = raw.split("|", 1)
-            match = re.search(r"\d{1,3}", parts[0])
+            match = re.search(r"\d{1,3}(?:\.\d+)?", parts[0])
             if match:
-                score = max(0, min(100, int(match.group(0))))
-                return str(score), parts[1].strip()
+                score = max(0.0, min(100.0, float(match.group(0))))
+                return f"{score:g}", parts[1].strip()
         return raw, "暂无评语喵～"

@@ -94,10 +94,6 @@ astrbot_plugin_moemeter/
 
 版本更新记录见 [CHANGELOG.md](CHANGELOG.md)。
 
-## 致谢
-
-- [AstrBot](https://github.com/Soulter/AstrBot) 开源平台
-
 ## 许可证
 
 MIT
